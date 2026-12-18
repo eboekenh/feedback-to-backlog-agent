@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.env
+outputs/
+.pytest_cache/
+# real reviews stay on your computer
+data/private/
