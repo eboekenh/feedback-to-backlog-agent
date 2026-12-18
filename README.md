@@ -18,7 +18,7 @@ This project tests one question: **how much of the way from feedback to backlog 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Reviews CSV] --> B[Remove contact data]
     B --> C[Classify]
     C --> D[Prioritise]
