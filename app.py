@@ -19,12 +19,19 @@ st.write("Turns user feedback into backlog drafts. You decide what goes into the
 
 with st.sidebar:
     st.header("Setup")
-    providers = ["rules", "ollama", "groq"]
-    provider = st.selectbox("Classifier and writer", providers, index=providers.index(config.PROVIDER),
+    providers = ["rules", "groq"] if config.HOSTED else ["rules", "ollama", "groq"]
+    key = None
+    provider = st.selectbox("Classifier and writer", providers, index=providers.index(config.PROVIDER) if config.PROVIDER in providers else 0,
                             format_func={"rules": "Keyword baseline (no model)", "ollama": "Ollama (local)",
-                                         "groq": "Groq (hosted)"}.get)
+                                         "groq": "Language model (Groq)"}.get)
     if provider == "groq":
-        st.warning("Reviews are sent to Groq. Use Ollama for feedback that must stay on your computer.")
+        st.warning("Reviews are sent to Groq. Use Ollama on your own computer for feedback that must stay private.")
+        if config.HOSTED:
+            key = st.text_input("Your Groq API key", type="password").strip()
+            st.caption("Used for this session only and not saved. "
+                       "[Get a key](https://console.groq.com/keys)")
+    if config.HOSTED:
+        st.caption("Public demo: please do not upload real user feedback here.")
     reviews_file = st.file_uploader("Reviews (CSV with a column `text`)", type="csv")
     backlog_file = st.file_uploader("Backlog (CSV with `id` and `story`)", type="csv")
     run = st.button("Analyse feedback", type="primary", width="stretch")
@@ -34,10 +41,12 @@ if not reviews_file:
 
 if run:
     try:
+        if provider == "groq" and config.HOSTED and not key:
+            raise ValueError("please enter your Groq API key first.")
         reviews, backlog = load_reviews(reviews_file or config.SAMPLE_REVIEWS), load_backlog(backlog_file)
         if not reviews:
             raise ValueError("The file contains no reviews.")
-        graph = build_graph(get_model(provider))
+        graph = build_graph(get_model(provider, key))
         thread = {"configurable": {"thread_id": str(uuid.uuid4())}}
         with st.spinner(f"Reading {len(reviews)} reviews"):
             graph.invoke({"reviews": reviews, "backlog": backlog}, thread)
@@ -46,7 +55,7 @@ if run:
             st.session_state.pop(key, None)
     except Exception as error:  # show the reason instead of a stack trace
         st.error(f"The analysis stopped: {error}")
-        if provider != "rules":
+        if provider != "rules" and not config.HOSTED:
             st.caption("Check that Ollama is running (`ollama serve`) or that GROQ_API_KEY is set in `.env`.")
         st.stop()
 
@@ -117,6 +126,8 @@ else:
     st.markdown(to_markdown(approved))
     if approved:
         st.download_button("Download as Markdown", to_markdown(approved), "backlog_items.md", type="primary")
+        if config.HOSTED:  # the demo has no token, issues are created from your own copy
+            st.stop()
         with st.expander("Create GitHub issues"):
             repo = st.text_input("Repository (owner/name)")
             st.caption("Uses GITHUB_TOKEN from your `.env`. Issues contain review ids, not the review texts.")

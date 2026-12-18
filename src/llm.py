@@ -2,8 +2,8 @@
 import config
 
 
-def get_model(provider: str | None = None):
-    """Return a chat model, or None for the rule based baseline."""
+def get_model(provider: str | None = None, api_key: str | None = None):
+    """Return a chat model, or None for the rule based baseline. Without `api_key` Groq reads GROQ_API_KEY."""
     provider = provider or config.PROVIDER
     if provider == "rules":
         return None
@@ -14,5 +14,5 @@ def get_model(provider: str | None = None):
     if provider == "groq":
         from langchain_groq import ChatGroq
 
-        return ChatGroq(model=config.GROQ_MODEL, temperature=0)
+        return ChatGroq(model=config.GROQ_MODEL, temperature=0, **({"api_key": api_key} if api_key else {}))
     raise ValueError(f"Unknown provider '{provider}'. Use rules, ollama or groq.")

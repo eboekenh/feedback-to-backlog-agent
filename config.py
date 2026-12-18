@@ -14,6 +14,9 @@ SAMPLE_REVIEWS = ROOT / "data" / "sample_reviews.csv"
 BACKLOG = ROOT / "data" / "backlog.csv"
 OUTPUT_DIR = ROOT / "outputs"
 
+# The public demo on Streamlit Community Cloud lives under /mount/src. It has no Ollama and no keys.
+HOSTED = os.getenv("HOSTED_DEMO") == "1" or str(ROOT).startswith("/mount/src")
+
 # "rules" needs no model and no key, "ollama" runs locally, "groq" is hosted.
 PROVIDER = os.getenv("PROVIDER", "rules")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")

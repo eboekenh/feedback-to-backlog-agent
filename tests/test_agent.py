@@ -181,3 +181,16 @@ def test_app_from_upload_to_approval():
     app.radio[0].set_value("approve")
     next(b for b in app.button if b.label == "Save decisions").click().run()
     assert not app.exception and any("Approved: 1" in s.value for s in app.subheader)
+
+
+def test_hosted_demo_runs_without_key_and_hides_local_options(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setattr(config, "HOSTED", True)
+    app = AppTest.from_file("../app.py", default_timeout=60).run()
+    assert app.selectbox[0].options == ["Keyword baseline (no model)", "Language model (Groq)"]
+    app.sidebar.button[0].click().run()
+    assert not app.exception and app.metric[0].value == "36"
+    app.sidebar.selectbox[0].select("groq").run()
+    app.sidebar.button[0].click().run()
+    assert "enter your Groq API key" in app.error[0].value
