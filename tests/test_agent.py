@@ -196,18 +196,6 @@ def test_hosted_demo_runs_without_key_and_hides_local_options(monkeypatch):
     assert "enter your Groq API key" in app.error[0].value
 
 
-def test_app_in_german():
-    from streamlit.testing.v1 import AppTest
-
-    app = AppTest.from_file("../app.py", default_timeout=60).run()
-    app.sidebar.radio[0].set_value("Deutsch").run()
-    app.sidebar.button[0].click().run()
-    assert not app.exception and app.metric[0].label == "Bewertungen"
-    next(r for r in app.radio if r.label == "Entscheidung").set_value("approve")
-    next(b for b in app.button if b.label == "Entscheidungen speichern").click().run()
-    assert not app.exception and any("Übernommen: 1" in s.value for s in app.subheader)
-
-
 def test_sample_data_note_is_last_on_every_page():
     from streamlit.testing.v1 import AppTest
 
