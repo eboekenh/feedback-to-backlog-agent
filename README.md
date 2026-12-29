@@ -7,7 +7,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?logo=streamlit&logoColor=white)
 ![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-a96e27)
 
-**▶ Live demo:** [feedback-to-backlog.streamlit.app](https://feedback-to-backlog.streamlit.app/) with invented sample reviews. It needs no key; for a language model you enter your own Groq key. After a quiet period the demo sleeps and has to be woken with one click.
+**▶ Live demo:** [feedback-to-backlog.streamlit.app](https://feedback-to-backlog.streamlit.app/) with a synthetic sample dataset. It needs no key; for a language model you enter your own Groq key. After a quiet period the demo sleeps and has to be woken with one click.
 
 ![Overview](docs/screenshots/overview.png)
 
@@ -49,7 +49,7 @@ Classification on 24 held-out reviews, labelled by hand:
 
 On the 12 reviews used to write the keywords, the baseline reaches 0.96. The drop to 0.38 shows why a held-out test set matters, and it is the number a model has to beat.
 
-**The sample reviews are invented.** They test the software and say nothing about what real users want. Details: [project report](docs/PROJECT_REPORT.md).
+**The sample reviews are synthetic data, created for this demo.** They test the software and say nothing about what real users want. Details: [project report](docs/PROJECT_REPORT.md).
 
 ## Run it
 

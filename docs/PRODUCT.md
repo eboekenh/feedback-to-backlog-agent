@@ -29,7 +29,7 @@ A product owner of a small product reads feedback alone and between other tasks.
 | Priority | Item | Why |
 | --- | --- | --- |
 | 1 | Measure a local model with `evals/run_evals.py` and compare it with the baseline | Without this number nobody knows if the model is worth it |
-| 2 | First round with 5 to 8 real testers (parents or adults, not children directly) | The sample data is invented |
+| 2 | First round with 5 to 8 real testers (parents or adults, not children directly) | The sample data is synthetic |
 | 3 | Ask a second person to label the test reviews | One labeller means one opinion |
 | 4 | Show when a covered need still gets many complaints | The existing story may not solve the problem |
 | 5 | Find themes that are not in the list | New needs are hidden in "other" today |

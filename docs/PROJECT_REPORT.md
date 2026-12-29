@@ -61,10 +61,10 @@ This project is that post room for user feedback. The manager is the product own
 
 | File | Content |
 | --- | --- |
-| `data/sample_reviews.csv` | 36 **invented** reviews in German, Turkish and English with hand written labels: 12 for development, 24 for testing |
+| `data/sample_reviews.csv` | 36 **synthetic** reviews in German, Turkish and English with hand written labels: 12 for development, 24 for testing |
 | `data/backlog.csv` | The 8 user stories of my project Mathe 6 Detektivbuch |
 
-The product has no public users yet, so there was no feedback to analyse. Invented reviews are good enough to test the software and not good enough to make product decisions. The difficult cases are there on purpose: irony (S15), very short texts (S16), two topics in one review (S23, S28), another language (S19) and an attack (S27).
+The product has no public users yet, so there was no feedback to analyse. Synthetic reviews are good enough to test the software and not good enough to make product decisions. The difficult cases are there on purpose: irony (S15), very short texts (S16), two topics in one review (S23, S28), another language (S19) and an attack (S27).
 
 ## 6. Evaluation
 
@@ -114,7 +114,7 @@ The keywords were not changed after the test run. Typical mistakes:
 
 ## 8. Limitations
 
-- The reviews are invented, few, and written and labelled in the same project.
+- The reviews are synthetic, few, and written and labelled in the same project.
 - The model version has not been evaluated.
 - Names inside a text are not removed, only contact data.
 - The baseline uses prepared story templates. Only the model version writes stories from the reviews.

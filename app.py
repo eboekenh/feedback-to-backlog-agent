@@ -37,7 +37,7 @@ with st.sidebar:
     run = st.button("Analyse feedback", type="primary", width="stretch")
 
 if not reviews_file:
-    st.info("Demo data: 36 invented reviews about a fictional maths app. They are not real user feedback.")
+    st.caption("Sample dataset: 36 synthetic reviews of a maths learning app, created for this demo.")
 
 if run:
     try:
