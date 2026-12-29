@@ -38,8 +38,14 @@ with st.sidebar:
     backlog_file = st.file_uploader(t("Backlog (CSV with `id` and `story`)"), type="csv")
     run = st.button(t("Analyse feedback"), type="primary", width="stretch")
 
-if not reviews_file:
-    st.caption(t("Sample dataset: 36 synthetic reviews of a maths learning app, created for this demo."))
+
+def end_page():
+    """Close the page with the note on the sample data."""
+    if not reviews_file:
+        st.divider()
+        st.caption(t("Sample dataset: 36 synthetic reviews of a maths learning app, created for this demo."))
+    st.stop()
+
 
 if run:
     try:
@@ -59,10 +65,10 @@ if run:
         st.error(t("The analysis stopped: {error}", error=error))
         if provider != "rules" and not config.HOSTED:
             st.caption(t("Check that Ollama is running (`ollama serve`) or that GROQ_API_KEY is set in `.env`."))
-        st.stop()
+        end_page()
 
 if "graph" not in st.session_state:
-    st.stop()
+    end_page()
 
 state = st.session_state.graph.get_state(st.session_state.thread).values
 classified, themes, stories = state["classified"], state["themes"], state["stories"]
@@ -95,7 +101,7 @@ if "approved" not in st.session_state:
     st.subheader(t("Your decision"))
     if not stories:
         st.write(t("No new needs. Everything is already in the backlog."))
-        st.stop()
+        end_page()
     if st.session_state.provider == "rules":
         st.caption(t("The baseline uses prepared story templates. Choose a model to get stories written from the reviews."))
     with st.form("decisions"):
@@ -129,7 +135,7 @@ else:
     if approved:
         st.download_button(t("Download as Markdown"), to_markdown(approved), "backlog_items.md", type="primary")
         if config.HOSTED:  # the demo has no token, issues are created from your own copy
-            st.stop()
+            end_page()
         with st.expander(t("Create GitHub issues")):
             repo = st.text_input(t("Repository (owner/name)"))
             st.caption(t("Uses GITHUB_TOKEN from your `.env`. Issues contain review ids, not the review texts."))
@@ -145,3 +151,5 @@ else:
                         st.error(t("GitHub refused: {error}. Check the repository for issues that were already created.", error=error))
             for link in st.session_state.get("links", []):
                 st.write(link)
+
+end_page()

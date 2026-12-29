@@ -206,3 +206,17 @@ def test_app_in_german():
     next(r for r in app.radio if r.label == "Entscheidung").set_value("approve")
     next(b for b in app.button if b.label == "Entscheidungen speichern").click().run()
     assert not app.exception and any("Übernommen: 1" in s.value for s in app.subheader)
+
+
+def test_sample_data_note_is_last_on_every_page():
+    from streamlit.testing.v1 import AppTest
+
+    def last(app):
+        return app.main.caption[-1].value
+
+    app = AppTest.from_file("../app.py", default_timeout=60).run()
+    assert "synthetic" in last(app)
+    app.sidebar.button[0].click().run()
+    assert "synthetic" in last(app)
+    next(b for b in app.button if b.label == "Save decisions").click().run()
+    assert not app.exception and "synthetic" in last(app)
