@@ -7,7 +7,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?logo=streamlit&logoColor=white)
 ![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-a96e27)
 
-**▶ Live demo:** [feedback-to-backlog.streamlit.app](https://feedback-to-backlog.streamlit.app/) with a synthetic sample dataset. It needs no key; for a language model you enter your own Groq key. After a quiet period the demo sleeps and has to be woken with one click.
+**▶ Live demo:** [feedback-to-backlog.streamlit.app](https://feedback-to-backlog.streamlit.app/) with a synthetic sample dataset, in English and German. It needs no key; for a language model you enter your own Groq key. After a quiet period the demo sleeps and has to be woken with one click.
 
 ![Overview](docs/screenshots/overview.png)
 
