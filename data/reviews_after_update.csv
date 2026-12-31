@@ -1,0 +1,15 @@
+id,text,themes,sentiment,severity
+U01,"Seit dem Update ist der Fortschritt gelöscht. Zwei Wochen Arbeit, alles weg.",progress_saving,negative,3
+U02,"Nach dem Update wird nichts mehr gespeichert. Mein Sohn fängt jeden Tag von vorne an.",progress_saving,negative,3
+U03,"Fortschritt weg, schon zum zweiten Mal. Das ist wirklich ärgerlich.",progress_saving,negative,3
+U04,"Die Punkte sind da, aber der Fortschritt im Kapitel Brüche fehlt.",progress_saving,negative,2
+U05,"Bitte speichert die Antworten wieder. Nach dem Neuladen ist alles weg.",progress_saving,negative,3
+U06,"Neue Version, neues Problem: Auf dem Handy ist der Knopf unten abgeschnitten.",mobile_layout,negative,2
+U07,"Auf meinem Smartphone muss ich jetzt zur Seite scrollen, das war vorher nicht so.",mobile_layout,negative,2
+U08,"Auf dem Tablet im Querformat sieht man die Aufgabe nicht mehr ganz.",mobile_layout,negative,2
+U09,"Plötzlich kommt Werbung zwischen den Aufgaben. Für Kinder finde ich das schlecht.",price_ads,negative,2
+U10,"Seit gestern Werbung nach jeder Runde. Kann man das abschalten?",price_ads,negative,2
+U11,"Die neuen Sterne findet meine Tochter super, danke!",motivation,positive,1
+U12,"Das Update sieht toll aus.",other,positive,1
+U13,"Gibt es bald auch eine Rangliste?",motivation,neutral,1
+U14,"Seit dem Update geht nichts mehr.",other,negative,3

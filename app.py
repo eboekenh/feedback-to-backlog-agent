@@ -8,7 +8,7 @@ from langgraph.types import Command
 
 import config
 from src.backlog_matcher import load_backlog
-from src.cleaning import load_reviews
+from src.cleaning import load_labels, load_reviews
 from src.exporter import create_issues, to_markdown
 from src.graph import build_graph
 from src.llm import get_model
@@ -19,7 +19,7 @@ st.write("Turns user feedback into backlog drafts. You decide what goes into the
 
 with st.sidebar:
     st.header("Setup")
-    providers = ["rules", "groq"] if config.HOSTED else ["rules", "ollama", "groq"]
+    providers = ["rules"] if config.BROWSER else ["rules", "groq"] if config.HOSTED else ["rules", "ollama", "groq"]
     key = None
     provider = st.selectbox("Classifier and writer", providers, index=providers.index(config.PROVIDER) if config.PROVIDER in providers else 0,
                             format_func={"rules": "Keyword baseline (no model)", "ollama": "Ollama (local)",
@@ -30,8 +30,12 @@ with st.sidebar:
             key = st.text_input("Your Groq API key", type="password").strip()
             st.caption("Used for this session only and not saved. "
                        "[Get a key](https://console.groq.com/keys)")
-    if config.HOSTED:
+    if config.BROWSER:
+        st.caption("Runs in your browser. Files you upload stay on your computer.")
+    elif config.HOSTED:
         st.caption("Public demo: please do not upload real user feedback here.")
+    sample = st.selectbox("Sample dataset", list(config.SAMPLES),
+                          help="Synthetic reviews of a maths learning app. Used when you upload no file.")
     reviews_file = st.file_uploader("Reviews (CSV with a column `text`)", type="csv")
     backlog_file = st.file_uploader("Backlog (CSV with `id` and `story`)", type="csv")
     run = st.button("Analyse feedback", type="primary", width="stretch")
@@ -41,7 +45,7 @@ def end_page():
     """Close the page with the note on the sample data."""
     if not reviews_file:
         st.divider()
-        st.caption("Sample dataset: 36 synthetic reviews of a maths learning app, created for this demo.")
+        st.caption("The sample datasets contain synthetic reviews of a maths learning app, created for this demo.")
     st.stop()
 
 
@@ -49,14 +53,15 @@ if run:
     try:
         if provider == "groq" and config.HOSTED and not key:
             raise ValueError("please enter your Groq API key first.")
-        reviews, backlog = load_reviews(reviews_file or config.SAMPLE_REVIEWS), load_backlog(backlog_file)
+        reviews, backlog = load_reviews(reviews_file or config.SAMPLES[sample]), load_backlog(backlog_file)
         if not reviews:
             raise ValueError("The file contains no reviews.")
         graph = build_graph(get_model(provider, key))
         thread = {"configurable": {"thread_id": str(uuid.uuid4())}}
         with st.spinner(f"Reading {len(reviews)} reviews"):
             graph.invoke({"reviews": reviews, "backlog": backlog}, thread)
-        st.session_state.update(graph=graph, thread=thread, provider=provider)
+        st.session_state.update(graph=graph, thread=thread, provider=provider,
+                                labels=None if reviews_file else load_labels(config.SAMPLES[sample]))
         for key in ("approved", "links"):
             st.session_state.pop(key, None)
     except Exception as error:  # show the reason instead of a stack trace
@@ -86,19 +91,26 @@ st.dataframe(pd.DataFrame([{
 } for t in themes]), hide_index=True, width="stretch")
 st.caption("Score = number of reviews × average severity (1 to 3). Praise does not count as a need. "
            f"A theme needs at least {config.MIN_REVIEWS_PER_THEME} reviews.")
+labels = st.session_state.labels
+if labels:
+    hits = sum(set(r["themes"]) == labels[r["id"]] for r in classified)
+    st.info(f"Check: {hits} of {len(classified)} reviews got exactly the themes of their label. "
+            "Try another sample dataset to see where the classifier fails.")
 unclear = [r["id"] for r in classified if r["unclear"]]
 if unclear:
     st.warning("The model gave no usable answer for these reviews, please read them yourself: " + ", ".join(unclear))
 
 with st.expander("All reviews and how they were sorted"):
     st.dataframe(pd.DataFrame([{"Id": r["id"], "Review": r["text"], "Themes": ", ".join(map(label, r["themes"])),
+                                **({"Label": ", ".join(map(label, sorted(labels[r["id"]])))} if labels else {}),
                                 "Sentiment": r["sentiment"], "Severity": r["severity"]} for r in classified]),
                  hide_index=True, width="stretch")
 
 if "approved" not in st.session_state:
     st.subheader("Your decision")
     if not stories:
-        st.write("No new needs. Everything is already in the backlog.")
+        st.write("No new needs. Everything is already in the backlog." if themes else
+                 f"No theme was found in at least {config.MIN_REVIEWS_PER_THEME} reviews. Please read the reviews yourself, see the list above.")
         end_page()
     if st.session_state.provider == "rules":
         st.caption("The baseline uses prepared story templates. Choose a model to get stories written from the reviews.")

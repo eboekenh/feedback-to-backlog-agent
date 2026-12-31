@@ -19,6 +19,12 @@ def scrub(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()[: config.MAX_REVIEW_CHARS]
 
 
+def load_labels(source) -> dict[str, set[str]]:
+    """The expected themes of a sample dataset, by review id."""
+    df = pd.read_csv(source, dtype=str)
+    return {i: set(t.split("|")) for i, t in zip(df["id"], df["themes"])}
+
+
 def load_reviews(source) -> list[dict]:
     """Read a CSV with at least a `text` column. `id` is optional. Other columns, such as user names, are not used."""
     df = pd.read_csv(source, dtype=str).fillna("")
