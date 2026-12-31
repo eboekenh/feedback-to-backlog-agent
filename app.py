@@ -19,7 +19,7 @@ st.write("Turns user feedback into backlog drafts. You decide what goes into the
 
 with st.sidebar:
     st.header("Setup")
-    providers = ["rules"] if config.BROWSER else ["rules", "groq"] if config.HOSTED else ["rules", "ollama", "groq"]
+    providers = ["rules", "groq"] if config.HOSTED else ["rules", "ollama", "groq"]
     key = None
     provider = st.selectbox("Classifier and writer", providers, index=providers.index(config.PROVIDER) if config.PROVIDER in providers else 0,
                             format_func={"rules": "Keyword baseline (no model)", "ollama": "Ollama (local)",
@@ -30,8 +30,9 @@ with st.sidebar:
             key = st.text_input("Your Groq API key", type="password").strip()
             st.caption("Used for this session only and not saved. "
                        "[Get a key](https://console.groq.com/keys)")
+            st.caption("The free Groq plan has a limit per minute. Expect a few minutes, the datasets with 14 reviews are faster.")
     if config.BROWSER:
-        st.caption("Runs in your browser. Files you upload stay on your computer.")
+        st.caption("Runs in your browser. With the keyword baseline your files stay on your computer.")
     elif config.HOSTED:
         st.caption("Public demo: please do not upload real user feedback here.")
     sample = st.selectbox("Sample dataset", list(config.SAMPLES),

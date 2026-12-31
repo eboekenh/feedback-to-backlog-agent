@@ -7,7 +7,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?logo=streamlit&logoColor=white)
 ![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-a96e27)
 
-**▶ Live demo:** [feedback-to-backlog.netlify.app](https://feedback-to-backlog.netlify.app/) with three synthetic sample datasets. It runs in your browser and needs no key. The first start takes about 20 seconds. The demo shows the keyword baseline; language models need the local version.
+**▶ Live demo:** [feedback-to-backlog.netlify.app](https://feedback-to-backlog.netlify.app/) with three synthetic sample datasets. It runs in your browser and needs no key; for a language model you enter your own Groq key. The first start takes about 20 seconds.
 
 ![Overview](docs/screenshots/overview.png)
 

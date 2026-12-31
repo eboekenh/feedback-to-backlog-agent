@@ -102,7 +102,7 @@ The keywords were not changed after the test run. Typical mistakes:
 
 ### Automated tests
 
-28 tests cover every step, the revision loop, the pause before approval, the export, complete runs through the interface, and the comparison of the browser version with LangGraph.
+31 tests cover every step, the revision loop, the pause before approval, the export, complete runs through the interface, and the comparison of the browser version with LangGraph.
 
 ## 7. Decisions
 

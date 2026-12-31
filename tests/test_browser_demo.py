@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 import config
+from src.schemas import Classification, Story
 from src.themes import THEMES
 from web.build import build, collect
 
@@ -60,3 +61,65 @@ def test_page_contains_app_and_no_private_files():
     assert {"app.py", "src/graph.py", "langgraph/graph.py", "data/reviews_hard_cases.csv"} <= set(files)
     assert not any("private" in f or ".env" in f for f in files)
     assert "stlite" in build().read_text(encoding="utf-8")
+
+
+def load_groq_stand_in():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("groq_stand_in", config.ROOT / "web" / "runtime" / "langchain_groq.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("schema", [Classification, Story])
+def test_groq_stand_in_sends_the_same_request(schema):
+    from langchain_groq import ChatGroq
+
+    sent = {}
+
+    class Recorder:
+        def create(self, **request):
+            sent.update(request)
+            raise KeyboardInterrupt
+
+    original = ChatGroq(model="m", temperature=0, api_key="x")
+    original.client = Recorder()
+    with pytest.raises(KeyboardInterrupt):
+        original.with_structured_output(schema).invoke("hello")
+    request = load_groq_stand_in().ChatGroq(model="m", temperature=0).with_structured_output(schema).request("hello")
+    assert request == {k: sent[k] for k in request}
+
+
+def answer(arguments):
+    call = {"function": {"name": "Classification", "arguments": json.dumps(arguments)}}
+    return 200, json.dumps({"choices": [{"message": {"tool_calls": [call]}}]})
+
+
+def refusal(status, message, code=""):
+    return status, json.dumps({"error": {"message": message, "code": code}})
+
+
+GOOD = {"themes": ["price_ads"], "sentiment": "negative", "severity": 2}
+
+
+def test_groq_stand_in_waits_at_the_limit_and_reports_a_wrong_key(monkeypatch):
+    groq, waits = load_groq_stand_in(), []
+    monkeypatch.setattr(groq, "pause", waits.append)
+
+    def ask(*replies):
+        replies = list(replies)
+        monkeypatch.setattr(groq, "post", lambda headers, body: replies.pop(0))
+        return groq.ChatGroq(model="m", api_key="k").with_structured_output(Classification).invoke("hello")
+
+    limit = refusal(429, "Rate limit reached. Please try again in 1m2.5s.")
+    short = refusal(429, "Rate limit reached. Please try again in 5.2s.")
+    assert ask(short, answer(GOOD)).themes == ["price_ads"] and waits == [5.7]
+    with pytest.raises(groq.GroqError, match="Rate limit"):
+        ask(limit)
+    with pytest.raises(groq.GroqError, match="Invalid API Key"):
+        ask(refusal(401, "Invalid API Key", "invalid_api_key"))
+    for unusable in (answer({**GOOD, "themes": ["party"]}), refusal(400, "wrong shape", "tool_use_failed")):
+        with pytest.raises(ValueError):  # the classifier retries this once
+            ask(unusable)
+    assert groq.waiting_time("Please try again in 850ms") == 7
