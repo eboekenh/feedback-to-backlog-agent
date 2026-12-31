@@ -14,5 +14,5 @@ def get_model(provider: str | None = None, api_key: str | None = None):
     if provider == "groq":
         from langchain_groq import ChatGroq
 
-        return ChatGroq(model=config.GROQ_MODEL, temperature=0, **({"api_key": api_key} if api_key else {}))
+        return ChatGroq(model=config.GROQ_MODEL, temperature=0, max_retries=8, **({"api_key": api_key} if api_key else {}))
     raise ValueError(f"Unknown provider '{provider}'. Use rules, ollama or groq.")

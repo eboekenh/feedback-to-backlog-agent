@@ -28,7 +28,7 @@ HOSTED = BROWSER or os.getenv("HOSTED_DEMO") == "1" or str(ROOT).startswith("/mo
 # "rules" needs no model and no key, "ollama" runs locally, "groq" is hosted.
 PROVIDER = os.getenv("PROVIDER", "rules")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 MIN_REVIEWS_PER_THEME = 2     # one single voice does not become a story
 MATCH_THRESHOLD = 0.30        # similarity from which a need counts as already in the backlog
