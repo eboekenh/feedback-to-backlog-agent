@@ -27,6 +27,7 @@ This project is that post room for user feedback. The manager is the product own
 | Language model | Ollama (local) or Groq (hosted), optional | `src/llm.py` |
 | Answer shapes | Pydantic | `src/schemas.py` |
 | Backlog comparison | scikit-learn, TF-IDF | `src/backlog_matcher.py` |
+| Public demo | stlite (Streamlit on Pyodide), static page on Netlify | `web/build.py` |
 | Evaluation | Python script with labelled reviews | `evals/run_evals.py` |
 
 **Is it an agent?** It is an agentic workflow. The order of the steps is fixed. The part that decides by itself is the loop: the quality check judges a draft and sends it back with the reasons. A free agent that chooses its own steps would be harder to test and is not needed here.
@@ -62,6 +63,8 @@ This project is that post room for user feedback. The manager is the product own
 | File | Content |
 | --- | --- |
 | `data/sample_reviews.csv` | 36 **synthetic** reviews in German, Turkish and English with hand written labels: 12 for development, 24 for testing |
+| `data/reviews_after_update.csv` | 14 synthetic reviews: many people report the same problem |
+| `data/reviews_hard_cases.csv` | 14 synthetic reviews: irony, three languages, mixed topics, an attack |
 | `data/backlog.csv` | The 8 user stories of my project Mathe 6 Detektivbuch |
 
 The product has no public users yet, so there was no feedback to analyse. Synthetic reviews are good enough to test the software and not good enough to make product decisions. The difficult cases are there on purpose: irony (S15), very short texts (S16), two topics in one review (S23, S28), another language (S19) and an attack (S27).
@@ -99,7 +102,7 @@ The keywords were not changed after the test run. Typical mistakes:
 
 ### Automated tests
 
-21 tests cover every step, the revision loop, the pause before approval, the export and one complete run through the interface.
+28 tests cover every step, the revision loop, the pause before approval, the export, complete runs through the interface, and the comparison of the browser version with LangGraph.
 
 ## 7. Decisions
 
@@ -110,6 +113,7 @@ The keywords were not changed after the test run. Typical mistakes:
 | TF-IDF | Embeddings and a vector database | 8 stories do not need a database. Worth it for a large backlog in several languages |
 | "Reject" is the default | "Approve" is the default | An unread draft must not enter the backlog |
 | Local model as first choice | Hosted model | Feedback can contain personal details |
+| Demo runs in the browser | Hosted Streamlit app | The hosted app kept falling asleep, see [ADR 0001](adr/0001-run-the-demo-in-the-browser.md) |
 | Keyword baseline included | Model only | Runs without a key and shows what the model has to beat |
 
 ## 8. Limitations

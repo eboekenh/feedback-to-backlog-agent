@@ -7,7 +7,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?logo=streamlit&logoColor=white)
 ![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-a96e27)
 
-**▶ Live demo:** [feedback-to-backlog.streamlit.app](https://feedback-to-backlog.streamlit.app/) with a synthetic sample dataset. It needs no key; for a language model you enter your own Groq key. After a quiet period the demo sleeps and has to be woken with one click.
+**▶ Live demo:** [feedback-to-backlog.netlify.app](https://feedback-to-backlog.netlify.app/) with three synthetic sample datasets. It runs in your browser and needs no key. The first start takes about 20 seconds. The demo shows the keyword baseline; language models need the local version.
 
 ![Overview](docs/screenshots/overview.png)
 
@@ -51,6 +51,16 @@ On the 12 reviews used to write the keywords, the baseline reaches 0.96. The dro
 
 **The sample reviews are synthetic data, created for this demo.** They test the software and say nothing about what real users want. Details: [project report](docs/PROJECT_REPORT.md).
 
+## Try the sample datasets
+
+| Dataset | Reviews | What it shows | Reviews with exactly the labelled themes |
+| --- | ---: | --- | ---: |
+| Mixed reviews | 36 | A normal mix of praise and problems | 19 |
+| After an update | 14 | Many voices about the same problem | 13 |
+| Hard cases | 14 | Irony, three languages, two topics in one review, a manipulation attempt | 2 |
+
+The keyword baseline does well when people use the expected words and fails when they do not. That is the gap a language model has to close.
+
 ## Run it
 
 ```bash
@@ -70,6 +80,8 @@ python evals/run_evals.py --provider ollama
 
 Tests: `PROVIDER=rules pytest -q`
 
+Browser version: `python web/build.py` writes `web/dist/index.html`.
+
 ## Use your own feedback
 
 Upload a CSV with a column `text`. Upload your backlog as a CSV with `id` and `story`. Keep real reviews in `data/private/`, which Git ignores. The themes in `src/themes.py` are written for a maths app; change them for another product.
@@ -77,6 +89,7 @@ Upload a CSV with a column `text`. Upload your backlog as a CSV with `id` and `s
 ## Documents
 
 - [Project report](docs/PROJECT_REPORT.md): how it is built, step by step
+- [ADR 0001](docs/adr/0001-run-the-demo-in-the-browser.md): why the demo moved from Streamlit Cloud to the browser
 - [Product scope](docs/PRODUCT.md): users, stories, acceptance criteria, backlog
 
 ## License
